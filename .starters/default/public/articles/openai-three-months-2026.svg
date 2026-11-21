@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
+  <title id="title">OpenAI 的三个月：2026 年 8 月至 11 月</title>
+  <desc id="description">动漫杂志风专题封面，用四个时间节点展示从模型到持续工作系统的历程</desc>
+  <defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.5" fill="#6c5ce7" opacity=".25"/></pattern></defs>
+  <rect width="1600" height="900" fill="#f4f0ff"/>
+  <path d="M0 0h460L165 900H0Z" fill="#6c5ce7"/>
+  <path d="M1600 0v900h-340L1470 0Z" fill="#ff6b81"/>
+  <path d="M0 750 1010 0h145L160 900H0Z" fill="#ff6b81"/>
+  <rect x="55" y="70" width="300" height="250" fill="url(#dots)"/>
+  <rect x="1280" y="610" width="280" height="240" fill="url(#dots)"/>
+  <path d="M380 95h840l65 65v580l-65 65H380l-65-65V160Z" fill="#fff" stroke="#312a60" stroke-width="8"/>
+  <g fill="#312a60" font-family="Arial, Helvetica, sans-serif">
+    <text x="410" y="185" font-size="28" font-weight="700" letter-spacing="5">QYUE // THREE MONTH REVIEW</text>
+    <text x="410" y="310" font-size="108" font-weight="900" letter-spacing="-5">OPENAI / 26</text>
+    <text x="410" y="365" font-size="30" font-weight="700" letter-spacing="4">FROM MODELS TO WORK</text>
+    <text x="410" y="745" font-size="34" font-weight="700" letter-spacing="3">AUG 22 — NOV 22 / 2026</text>
+  </g>
+  <path d="M465 510h665" stroke="#312a60" stroke-width="8"/>
+  <g stroke="#312a60" stroke-width="5">
+    <rect x="435" y="480" width="60" height="60" rx="8" fill="#f4f0ff"/>
+    <rect x="655" y="480" width="60" height="60" rx="8" fill="#bcb2ff"/>
+    <rect x="875" y="480" width="60" height="60" rx="8" fill="#ffb9c5"/>
+    <rect x="1095" y="480" width="60" height="60" rx="8" fill="#ff6b81"/>
+  </g>
+  <g fill="#312a60" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="800">
+    <text x="465" y="449" font-size="28">08</text><text x="685" y="449" font-size="28">09</text><text x="905" y="449" font-size="28">10</text><text x="1125" y="449" font-size="28">11</text>
+    <text x="465" y="595" font-size="22">COMPUTE</text><text x="685" y="595" font-size="22">AGENTS</text><text x="905" y="595" font-size="22">PLATFORM</text><text x="1125" y="595" font-size="22">GPT-6.2</text>
+  </g>
+  <g fill="#fff" font-family="Arial, Helvetica, sans-serif" font-weight="900"><text x="85" y="810" font-size="132">016</text><text x="1390" y="145" font-size="36" letter-spacing="8" transform="rotate(90 1390 145)">A SEASON OF CHANGE</text></g>
+  <path d="m1195 95 12 32 34 12-34 12-12 32-12-32-34-12 34-12Z" fill="#312a60"/>
+</svg>
