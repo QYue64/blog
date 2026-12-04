@@ -24,3 +24,28 @@ export function searchDirectory (query: string) {
     return terms.every(term => searchable.includes(term))
   })
 }
+
+export const allCategoryLabel = '全部'
+
+export const directoryCategories = [
+  allCategoryLabel,
+  ...new Set(directorySites.map(site => site.category))
+]
+
+export function getCategoryCount (category: string) {
+  if (category === allCategoryLabel) {
+    return directorySites.length
+  }
+
+  return directorySites.filter(site => site.category === category).length
+}
+
+export function filterDirectory (query: string, category = allCategoryLabel) {
+  const matched = searchDirectory(query)
+
+  if (!category || category === allCategoryLabel) {
+    return matched
+  }
+
+  return matched.filter(site => site.category === category)
+}

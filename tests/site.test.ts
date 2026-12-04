@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { externalLinks, getSiteBrand, keywords, siteNavigation } from '../composables/site'
-import { directoryPath, directorySites, searchDirectory } from '../utils/site-directory'
+import {
+  allCategoryLabel,
+  directoryCategories,
+  directoryPath,
+  directorySites,
+  filterDirectory,
+  getCategoryCount,
+  searchDirectory
+} from '../utils/site-directory'
 
 describe('站点导航', () => {
   it('只暴露已批准的主导航', () => {
@@ -44,5 +52,16 @@ describe('站点目录', () => {
     expect(searchDirectory('NOTE.WITQUE.CN').map(site => site.name)).toEqual(['笔记'])
     expect(searchDirectory('无匹配站点')).toEqual([])
     expect(searchDirectory('  ')).toEqual(directorySites)
+  })
+
+  it('支持按分类筛选并与关键词组合过滤', () => {
+    expect(directoryCategories).toEqual([allCategoryLabel, '工具', 'AI', '协作', '记录', '监控'])
+    expect(getCategoryCount(allCategoryLabel)).toBe(directorySites.length)
+    expect(getCategoryCount('监控')).toBe(2)
+
+    expect(filterDirectory('', allCategoryLabel)).toEqual(directorySites)
+    expect(filterDirectory('', '监控').map(site => site.name)).toEqual(['X Watch', '中转监控'])
+    expect(filterDirectory('queai', '工具').map(site => site.name)).toEqual(['KEYO', 'T2A', '图床'])
+    expect(filterDirectory('witque', '工具')).toEqual([])
   })
 })

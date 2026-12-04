@@ -1,489 +1,1300 @@
 <script setup lang="ts">
-import { directorySites, searchDirectory } from '../../utils/site-directory'
+import { onKeyStroke } from '@vueuse/core'
+import {
+  allCategoryLabel,
+  directoryCategories,
+  directorySites,
+  filterDirectory,
+  getCategoryCount
+} from '../../utils/site-directory'
 
 const query = ref('')
-const sites = computed(() => searchDirectory(query.value))
-const count = computed(() => query.value.trim()
-  ? `找到 ${sites.value.length} 个站点`
-  : `共 ${directorySites.length} 个站点`)
+const activeCategory = ref(allCategoryLabel)
+const viewMode = ref<'grid' | 'list'>('grid')
+const searchInput = ref<HTMLInputElement | null>(null)
+
+const sites = computed(() => filterDirectory(query.value, activeCategory.value))
+const totalCount = directorySites.length
+const totalBadge = String(totalCount).padStart(2, '0')
+const categoriesOnly = computed(() => directoryCategories.filter(cat => cat !== allCategoryLabel))
+
+const hasActiveFilter = computed(() => {
+  return Boolean(query.value.trim()) || activeCategory.value !== allCategoryLabel
+})
+
+const statusLabel = computed(() => {
+  const matched = String(sites.value.length).padStart(2, '0')
+  return hasActiveFilter.value
+    ? `MATCHED ${matched} / ${totalBadge}`
+    : `${totalBadge} / ${totalBadge} ONLINE`
+})
+
+const clearFilters = () => {
+  query.value = ''
+  activeCategory.value = allCategoryLabel
+}
+
+const clearQuery = () => {
+  query.value = ''
+  searchInput.value?.focus()
+}
+
+const categoryTone = (category: string) => {
+  switch (category) {
+  case 'AI':
+    return 'violet'
+  case '监控':
+    return 'coral'
+  case '工具':
+    return 'lime'
+  default:
+    return 'ice'
+  }
+}
+
+onKeyStroke('/', (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) { return }
+  const target = event.target as HTMLElement | null
+  if (target && (
+    target.tagName === 'INPUT' ||
+    target.tagName === 'TEXTAREA' ||
+    target.tagName === 'SELECT' ||
+    target.isContentEditable
+  )) {
+    return
+  }
+
+  event.preventDefault()
+  searchInput.value?.focus()
+})
+
+onKeyStroke('Escape', (event) => {
+  if (document.activeElement === searchInput.value) {
+    if (query.value) {
+      event.preventDefault()
+      query.value = ''
+    } else {
+      searchInput.value?.blur()
+    }
+  }
+})
 </script>
 
 <template>
   <section
-    class="directory"
+    class="sites-page"
     aria-labelledby="directory-title"
   >
-    <header class="directory__intro">
-      <p class="directory__eyebrow">
-        雀雀博客 <span aria-hidden="true">/</span> 工具索引
-      </p>
-      <h1 id="directory-title">
-        站点导航
-      </h1>
-      <p class="directory__lede">
-        雀雀的系统和工具，从这里出发。
-      </p>
-
-      <figure
-        class="directory__art"
-        aria-hidden="true"
-      >
-        <svg
-          viewBox="0 0 360 252"
-          fill="none"
+    <header class="sites-page__header">
+      <div class="sites-page__header-inner">
+        <div
+          class="sites-page__number specimen-mono"
+          aria-hidden="true"
         >
-          <defs>
-            <pattern
-              id="directory-screen-print"
-              width="6"
-              height="6"
-              patternUnits="userSpaceOnUse"
+          <strong>{{ totalBadge }}</strong>
+          <span>NODES</span>
+        </div>
+
+        <div class="sites-page__copy">
+          <p class="sites-page__eyebrow specimen-mono">
+            QYUE // TOOLBOX &amp; SYSTEMS
+          </p>
+          <h1 id="directory-title">
+            <span>站点</span><span>导航。</span>
+          </h1>
+          <p class="sites-page__lede">
+            雀雀的自托管服务与常用工具入口。按名称、域名或分类快速定位，直达可用节点。
+          </p>
+          <div
+            class="sites-page__topics specimen-mono"
+            aria-label="站点分类"
+          >
+            <template
+              v-for="(cat, idx) in categoriesOnly"
+              :key="cat"
             >
-              <circle
-                cx="1"
-                cy="1"
-                r=".75"
-                fill="#2b204f"
-              />
-            </pattern>
-          </defs>
-          <path
-            d="M36 94 98 29h178l-62 65zM79 228l46-46h163l-46 46z"
-            fill="url(#directory-screen-print)"
-            opacity=".19"
-          />
-          <g transform="rotate(-9 174 126)">
-            <path
-              d="M35 61h260l22 22v119H35z"
-              fill="#d6cef9"
-              stroke="#27213b"
-              stroke-width="1.5"
-            />
-            <path
-              d="M28 51h260l22 22v119H28z"
-              fill="#fdfbff"
-              stroke="#27213b"
-              stroke-width="1.5"
-            />
-            <path
-              d="M29 75h280v115H29z"
-              fill="#e2d9ff"
-            />
-            <path
-              d="M28 75h282M253 51v24M288 52v21h21"
-              stroke="#27213b"
-              stroke-width="1.5"
-            />
-            <path
-              d="M253 88v91"
-              stroke="#514475"
-              stroke-width="1.5"
-              stroke-dasharray="2 5"
-            />
-            <path
-              d="M42 63h28m7 0h10m7 0h10"
-              stroke="#5d4bc3"
-              stroke-width="2"
-            />
-            <path
-              d="M49 163h28l36-36h42l28-28h41M49 103h42l24 24m40 0 32 32h37M113 127v49"
-              stroke="#534197"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <g
-              fill="#fdfbff"
-              stroke="#534197"
-              stroke-width="2"
-            >
-              <circle
-                cx="49"
-                cy="103"
-                r="4"
-              />
-              <circle
-                cx="49"
-                cy="163"
-                r="4"
-              />
-              <circle
-                cx="113"
-                cy="176"
-                r="4"
-              />
-              <circle
-                cx="224"
-                cy="99"
-                r="4"
-              />
-              <circle
-                cx="224"
-                cy="159"
-                r="4"
-              />
-            </g>
-            <path
-              d="m140 103 6 17 18 7-18 7-6 17-6-17-18-7 18-7z"
-              fill="#6048c6"
-              stroke="#e2d9ff"
-              stroke-width="2"
-            />
-            <path
-              d="M269 101h24m-24 6h17m-17 6h24m-24 6h14m-14 34h24m-24 6h24m-24 6h24m-24 6h24"
-              stroke="#534197"
-              stroke-width="1.5"
-            />
-          </g>
-          <path
-            d="M278 168h49v47h-49z"
-            fill="#27213b"
-          />
-          <g transform="rotate(8 301 188)">
-            <path
-              d="M271 161h53v50h-53z"
-              fill="#ffd76a"
-              stroke="#27213b"
-              stroke-width="1.5"
-            />
-            <path
-              d="M277 167h41v38h-41z"
-              stroke="#27213b"
-              stroke-width="1"
-              stroke-dasharray="2 2"
-            />
-            <path
-              d="M288 195l18-18m-14 0h14v14"
-              stroke="#27213b"
-              stroke-width="2.5"
-              stroke-linecap="square"
-            />
-          </g>
-        </svg>
-      </figure>
+              <i
+                v-if="idx > 0"
+                aria-hidden="true"
+              >/</i>
+              <span>{{ cat }}</span>
+            </template>
+          </div>
+        </div>
+
+        <div
+          class="sites-page__rail specimen-mono"
+          aria-hidden="true"
+        >
+          <i />
+          <span>QYUE://SITES</span>
+        </div>
+      </div>
     </header>
 
-    <div class="directory__index">
-      <div class="directory__toolbar">
-        <label class="directory__search">
-          <span class="sr-only">搜索站点</span>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-          >
-            <path d="m15 15 5 5m-3.9-9.45a5.55 5.55 0 1 1-11.1 0 5.55 5.55 0 0 1 11.1 0Z" />
-          </svg>
-          <input
-            v-model="query"
-            type="search"
-            placeholder="搜索名称、域名或分类"
-            autocomplete="off"
-          >
-        </label>
-      </div>
-
-      <div class="directory__heading">
-        <h2>系统与工具</h2>
-        <p role="status">
-          {{ count }}
+    <div class="sites-page__registry">
+      <div class="sites-page__registry-heading">
+        <h2 class="anime-section-title">
+          系统与工具
+        </h2>
+        <p
+          class="specimen-mono"
+          role="status"
+        >
+          {{ statusLabel }}
         </p>
       </div>
 
-      <ul
-        v-if="sites.length"
-        class="directory__list"
-        aria-label="系统与工具"
-      >
-        <li
-          v-for="site in sites"
-          :key="site.href"
-        >
-          <a
-            class="directory__link"
-            :href="site.href"
-            target="_blank"
-            rel="noopener noreferrer"
+      <div class="sites-page__deck">
+        <label class="sites-search">
+          <span class="sr-only">搜索站点</span>
+          <svg
+            class="sites-search__icon"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
           >
-            <span
-              class="directory__number"
-              aria-hidden="true"
-            >{{ site.number }}</span>
-            <span class="directory__name">{{ site.name }}</span>
-            <span class="directory__domain">{{ site.hostname }}</span>
-            <span class="directory__category">{{ site.category }}</span>
-            <svg
-              class="directory__arrow"
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-            >
-              <path d="M6 18 18 6M9 6h9v9" />
-            </svg>
-            <span class="sr-only">（在新标签页打开）</span>
-          </a>
-        </li>
-      </ul>
-      <p
-        v-else
-        class="directory__empty"
+            <path d="m15.5 15.5 5 5m-3.8-9.55a5.75 5.75 0 1 1-11.5 0 5.75 5.75 0 0 1 11.5 0Z" />
+          </svg>
+          <input
+            ref="searchInput"
+            v-model="query"
+            type="search"
+            placeholder="搜索名称、域名或分类…"
+            autocomplete="off"
+          >
+          <button
+            v-if="query"
+            type="button"
+            class="sites-search__clear specimen-mono"
+            aria-label="清空搜索"
+            @click="clearQuery"
+          >
+            ×
+          </button>
+          <kbd
+            v-else
+            class="sites-search__kbd specimen-mono"
+            aria-hidden="true"
+          >/</kbd>
+        </label>
+
+        <div
+          class="sites-view-toggle"
+          role="group"
+          aria-label="视图切换"
+        >
+          <button
+            type="button"
+            class="specimen-mono"
+            :class="{ 'is-active': viewMode === 'grid' }"
+            :aria-pressed="viewMode === 'grid'"
+            @click="viewMode = 'grid'"
+          >
+            GRID
+          </button>
+          <button
+            type="button"
+            class="specimen-mono"
+            :class="{ 'is-active': viewMode === 'list' }"
+            :aria-pressed="viewMode === 'list'"
+            @click="viewMode = 'list'"
+          >
+            LIST
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="sites-filters"
+        role="group"
+        aria-label="按分类筛选"
       >
-        没有匹配的站点，试试其他关键词。
-      </p>
+        <button
+          v-for="cat in directoryCategories"
+          :key="cat"
+          type="button"
+          class="sites-filter-pill"
+          :class="{ 'is-active': activeCategory === cat }"
+          :aria-pressed="activeCategory === cat"
+          @click="activeCategory = cat"
+        >
+          <span>{{ cat }}</span>
+          <span class="sites-filter-pill__count specimen-mono">
+            {{ String(getCategoryCount(cat)).padStart(2, '0') }}
+          </span>
+        </button>
+      </div>
+
+      <template v-if="sites.length">
+        <ul
+          v-if="viewMode === 'grid'"
+          class="sites-grid"
+          aria-label="系统与工具"
+        >
+          <li
+            v-for="site in sites"
+            :key="site.href"
+          >
+            <a
+              class="site-card"
+              :href="site.href"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="site-card__bar">
+                <div class="site-card__meta specimen-mono">
+                  <span class="site-card__number">{{ site.number }}</span>
+                  <span
+                    class="site-card__slash"
+                    aria-hidden="true"
+                  >/</span>
+                  <span
+                    class="site-card__tag"
+                    :data-tone="categoryTone(site.category)"
+                  >{{ site.category }}</span>
+                </div>
+                <div class="site-card__status specimen-mono">
+                  <span>HTTPS</span>
+                  <svg
+                    class="site-card__ext"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M7 17 17 7M9 7h8v8" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="site-card__body">
+                <span
+                  class="site-card__watermark specimen-mono"
+                  aria-hidden="true"
+                >{{ site.number }}</span>
+                <strong class="site-card__name">{{ site.name }}</strong>
+                <span class="site-card__host specimen-mono">
+                  <i aria-hidden="true">//</i>
+                  <span>{{ site.hostname }}</span>
+                </span>
+              </div>
+
+              <div class="site-card__footer">
+                <span class="site-card__action specimen-mono">
+                  OPEN_NODE
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 32 16"
+                  >
+                    <path d="M1 8h28M22 1l7 7-7 7" />
+                  </svg>
+                </span>
+                <span class="sr-only">（在新标签页打开 {{ site.name }}）</span>
+              </div>
+            </a>
+          </li>
+        </ul>
+
+        <div
+          v-else
+          class="sites-list-wrap"
+        >
+          <div
+            class="sites-list__columns specimen-mono"
+            aria-hidden="true"
+          >
+            <span>NO.</span>
+            <span>SITE</span>
+            <span>DOMAIN</span>
+            <span>CATEGORY</span>
+            <span>OPEN</span>
+          </div>
+
+          <ul
+            class="sites-list"
+            aria-label="系统与工具"
+          >
+            <li
+              v-for="site in sites"
+              :key="site.href"
+            >
+              <a
+                class="sites-list__row"
+                :href="site.href"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="sites-list__number specimen-mono">{{ site.number }}</span>
+                <span class="sites-list__name">{{ site.name }}</span>
+                <span class="sites-list__domain specimen-mono">{{ site.hostname }}</span>
+                <span class="sites-list__category specimen-mono">{{ site.category }}</span>
+                <span
+                  class="sites-list__arrow"
+                  aria-hidden="true"
+                >
+                  <svg viewBox="0 0 32 16">
+                    <path d="M1 8h28M22 1l7 7-7 7" />
+                  </svg>
+                </span>
+                <span class="sr-only">（在新标签页打开 {{ site.name }}）</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </template>
+
+      <div
+        v-else
+        class="sites-empty"
+      >
+        <p class="sites-empty__code specimen-mono">
+          NO_MATCH // 00 NODES
+        </p>
+        <p class="sites-empty__text">
+          没有找到匹配的站点，试试调整关键词或切换分类。
+        </p>
+        <button
+          type="button"
+          class="sites-empty__reset"
+          @click="clearFilters"
+        >
+          重置筛选条件
+        </button>
+      </div>
+
+      <div
+        class="sites-page__end specimen-mono"
+        aria-hidden="true"
+      >
+        <span>END / DIRECTORY_{{ totalBadge }}</span>
+        <i />
+        <span>KEEP CURIOSITY ONLINE</span>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.directory {
-  --directory-line: rgb(37 30 61 / 16%);
-  --directory-accent: #5742b3;
+.sites-page {
+  padding: clamp(2.25rem, 4vw, 4rem) 0 clamp(1.5rem, 3vw, 3rem);
+}
+
+.sites-page__header {
+  --header-cut: 2rem;
+
+  padding: 1.5px;
+  background: var(--specimen-ink);
+  clip-path: polygon(
+    var(--header-cut) 0,
+    100% 0,
+    100% calc(100% - var(--header-cut)),
+    calc(100% - var(--header-cut)) 100%,
+    0 100%,
+    0 var(--header-cut)
+  );
+}
+
+.sites-page__header-inner {
+  position: relative;
   display: grid;
-  width: min(100%, 74rem);
-  grid-template-columns: minmax(16rem, .82fr) minmax(0, 1.75fr);
-  align-items: start;
-  gap: clamp(2rem, 6vw, 6rem);
-  padding-block: clamp(3rem, 6vw, 5.5rem) 4rem;
-  margin-inline: auto;
+  min-height: clamp(21rem, 26vw, 24rem);
+  grid-template-columns: minmax(13rem, .42fr) minmax(0, 1fr) 5.25rem;
+  overflow: hidden;
+  background: var(--specimen-white);
+  clip-path: inherit;
 }
 
-.directory__eyebrow {
-  margin: 0;
-  color: var(--specimen-muted);
-  font-size: .875rem;
-  font-weight: 500;
+.sites-page__header-inner::before {
+  position: absolute;
+  z-index: 0;
+  right: -2rem;
+  bottom: -2rem;
+  width: 23rem;
+  height: 19rem;
+  background-image: radial-gradient(circle, rgb(108 92 231 / 34%) 1.2px, transparent 1.4px);
+  background-size: 7px 7px;
+  content: '';
+  mask-image: linear-gradient(135deg, transparent 20%, #000 100%);
 }
 
-.directory__eyebrow span {
-  margin-inline: .3rem;
-  color: var(--directory-accent);
+.sites-page__header-inner::after {
+  position: absolute;
+  z-index: 0;
+  top: -2rem;
+  right: 18%;
+  width: 14rem;
+  height: 10rem;
+  background: repeating-linear-gradient(25deg, transparent 0 13px, rgb(108 92 231 / 31%) 14px 15px, transparent 16px 25px);
+  clip-path: polygon(0 0, 100% 0, 100% 15%, 0 100%);
+  content: '';
 }
 
-.directory__intro h1 {
-  margin: 1rem 0;
-  font-size: clamp(2.6rem, 4.3vw, 4.125rem);
-  font-weight: 650;
-  letter-spacing: -.055em;
-  line-height: 1.12;
+.sites-page__number,
+.sites-page__copy,
+.sites-page__rail {
+  position: relative;
+  z-index: 1;
 }
 
-.directory__lede {
-  max-width: 17em;
-  margin: 0;
-  color: var(--specimen-muted);
-  font-size: 1rem;
-  line-height: 1.75;
-}
-
-.directory__art {
-  width: min(100%, 22rem);
-  margin: 1.5rem 0 0;
-}
-
-.directory__art svg {
-  display: block;
-  width: 100%;
-}
-
-.directory__index {
-  min-width: 0;
-}
-
-.directory__search {
+.sites-page__number {
   display: flex;
-  min-height: 3rem;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--specimen-line);
+}
+
+.sites-page__number strong {
+  color: transparent;
+  font-size: clamp(6.4rem, 12vw, 11.5rem);
+  font-weight: 850;
+  letter-spacing: -.1em;
+  line-height: .82;
+  -webkit-text-stroke: 1.5px rgb(108 92 231 / 68%);
+}
+
+.sites-page__number span {
+  margin-top: 1.75rem;
+  color: var(--specimen-violet);
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.sites-page__number::after {
+  margin-top: 2rem;
+  color: var(--specimen-pink);
+  content: '///';
+  font-family: var(--specimen-mono);
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: .06em;
+  transform: skewX(-12deg);
+}
+
+.sites-page__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(2.5rem, 5vw, 5rem);
+}
+
+.sites-page__eyebrow {
+  margin: 0 0 1rem;
+  color: var(--specimen-violet);
+  font-size: .74rem;
+  font-weight: 800;
+}
+
+.sites-page__copy h1 {
+  margin: 0;
+  font-size: clamp(3.9rem, 7vw, 7.2rem);
+  font-weight: 900;
+  letter-spacing: -.085em;
+  line-height: .88;
+}
+
+.sites-page__copy h1 span + span {
+  margin-left: .12em;
+}
+
+.sites-page__lede {
+  max-width: 42rem;
+  margin: 1.75rem 0 0;
+  color: var(--specimen-muted);
+  font-size: clamp(.98rem, 1.25vw, 1.12rem);
+  line-height: 1.8;
+}
+
+.sites-page__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem .9rem;
+  align-items: center;
+  margin-top: 1.75rem;
+  color: var(--specimen-violet);
+  font-size: .76rem;
+  font-weight: 800;
+}
+
+.sites-page__topics i {
+  color: var(--specimen-pink);
+  font-style: normal;
+}
+
+.sites-page__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  border-left: 1px solid var(--specimen-line);
+  color: var(--specimen-violet);
+}
+
+.sites-page__rail i {
+  width: 1.65rem;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+
+.sites-page__rail span {
+  font-size: .7rem;
+  font-weight: 800;
+  writing-mode: vertical-rl;
+}
+
+.sites-page__registry {
+  margin-top: clamp(3.25rem, 5vw, 4.5rem);
+}
+
+.sites-page__registry-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 1.75rem;
+}
+
+.sites-page__registry-heading .anime-section-title {
+  flex: 1;
+}
+
+.sites-page__registry-heading p {
+  margin: 0 0 .1rem;
+  color: var(--specimen-violet);
+  font-size: .74rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sites-page__deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.sites-search {
+  display: flex;
+  min-height: 3.35rem;
   align-items: center;
   gap: .75rem;
-  padding-inline: .875rem;
-  border: 1px solid var(--directory-line);
-  border-radius: .5rem;
+  padding-inline: 1rem;
+  border: 1.5px solid var(--specimen-ink);
   background: var(--specimen-white);
+  box-shadow: 5px 5px 0 var(--specimen-violet-soft);
   color: var(--specimen-muted);
+  transition: box-shadow 160ms ease, transform 160ms ease;
 }
 
-.directory__search:focus-within {
-  outline: 2px solid var(--directory-accent);
-  outline-offset: 2px;
+.sites-search:focus-within {
+  box-shadow: 5px 5px 0 var(--specimen-violet);
+  transform: translate(-1px, -1px);
 }
 
-.directory__search svg,
-.directory__arrow {
-  width: 1.125rem;
-  height: 1.125rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-}
-
-.directory__search svg {
+.sites-search__icon {
+  width: 1.2rem;
+  height: 1.2rem;
   flex: 0 0 auto;
+  fill: none;
+  stroke: var(--specimen-violet);
+  stroke-linecap: square;
+  stroke-width: 1.8;
 }
 
-.directory__search input {
+.sites-search input {
   width: 100%;
   min-width: 0;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--specimen-ink);
   font-size: 1rem;
-}
-
-.directory__search input::placeholder {
-  color: var(--specimen-muted);
-  opacity: 1;
-}
-
-.directory__heading {
-  display: flex;
-  min-height: 3rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-inline: .75rem;
-  border-bottom: 1px solid var(--specimen-ink);
-  margin-top: 1rem;
-}
-
-.directory__heading h2,
-.directory__heading p {
-  margin: 0;
-  font-size: .875rem;
-}
-
-.directory__heading h2 {
   font-weight: 600;
 }
 
-.directory__heading p,
-.directory__number,
-.directory__domain,
-.directory__category {
-  color: var(--specimen-muted);
-  font-size: .8125rem;
+.sites-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-.directory__heading p,
-.directory__number {
+.sites-search input::placeholder {
+  color: var(--specimen-muted);
+  font-weight: 450;
+  opacity: 1;
+}
+
+.sites-search__kbd {
+  display: inline-flex;
+  min-width: 1.65rem;
+  height: 1.65rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: .35rem;
+  border: 1px solid var(--specimen-line);
+  background: var(--specimen-ice);
+  color: var(--specimen-muted);
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.sites-search__clear {
+  display: inline-flex;
+  min-width: 2rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--specimen-ink);
+  background: var(--specimen-coral-soft);
+  color: var(--specimen-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sites-search__clear:hover {
+  background: var(--specimen-pink);
+}
+
+.sites-view-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--specimen-ink);
+  background: var(--specimen-white);
+  box-shadow: 5px 5px 0 var(--specimen-violet-soft);
+}
+
+.sites-view-toggle button {
+  min-width: 4.75rem;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--specimen-muted);
+  font-size: .72rem;
+  font-weight: 800;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sites-view-toggle button + button {
+  border-left: 1.5px solid var(--specimen-ink);
+}
+
+.sites-view-toggle button:hover {
+  background: var(--specimen-coral-soft);
+  color: var(--specimen-ink);
+}
+
+.sites-view-toggle button.is-active {
+  background: var(--specimen-ink);
+  color: #fff;
+}
+
+.sites-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: 1.25rem;
+}
+
+.sites-filter-pill {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .65rem;
+  padding: .45rem 1rem;
+  border: 1.5px solid var(--specimen-ink);
+  background: var(--specimen-white);
+  color: var(--specimen-ink);
+  font-size: .88rem;
+  font-weight: 700;
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 140ms ease, color 140ms ease;
+}
+
+.sites-filter-pill:hover {
+  background: var(--specimen-coral-soft);
+  transform: translateY(-1px);
+}
+
+.sites-filter-pill.is-active {
+  background: var(--specimen-violet);
+  box-shadow: 4px 4px 0 var(--specimen-ink);
+  color: #fff;
+  transform: translate(-1px, -1px);
+}
+
+.sites-filter-pill__count {
+  color: var(--specimen-violet);
+  font-size: .7rem;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.directory__list {
+.sites-filter-pill.is-active .sites-filter-pill__count {
+  color: var(--specimen-lime);
+}
+
+.sites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20.5rem), 1fr));
+  gap: 1.5rem;
+  padding: 0;
+  margin: 2rem 0 0;
+  list-style: none;
+}
+
+.sites-grid li {
+  min-width: 0;
+}
+
+.site-card {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  border: 1.5px solid var(--specimen-ink);
+  background: var(--specimen-white);
+  box-shadow: 6px 6px 0 var(--specimen-violet-soft);
+  color: var(--specimen-ink);
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.site-card:hover,
+.site-card:focus-visible {
+  box-shadow: 8px 8px 0 var(--specimen-violet);
+  transform: translate(-3px, -3px);
+}
+
+.site-card__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .65rem 1rem;
+  border-bottom: 1px solid var(--specimen-ink);
+  background: var(--specimen-ice);
+  transition: background-color 180ms ease;
+}
+
+.site-card:hover .site-card__bar,
+.site-card:focus-visible .site-card__bar {
+  background: var(--specimen-violet-soft);
+}
+
+.site-card__meta {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: .45rem;
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.site-card__number {
+  color: var(--specimen-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-card__slash {
+  color: var(--specimen-pink);
+  font-weight: 900;
+}
+
+.site-card__tag {
+  padding: .15rem .45rem;
+  border: 1px solid var(--specimen-ink);
+  background: var(--specimen-white);
+  color: var(--specimen-ink);
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+.site-card__tag[data-tone='violet'] {
+  background: var(--specimen-violet-soft);
+  color: var(--specimen-violet);
+}
+
+.site-card__tag[data-tone='coral'] {
+  background: var(--specimen-coral-soft);
+}
+
+.site-card__tag[data-tone='lime'] {
+  background: var(--specimen-lime);
+}
+
+.site-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--specimen-muted);
+  font-size: .66rem;
+  font-weight: 800;
+}
+
+.site-card__ext {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--specimen-violet);
+  stroke-linecap: square;
+  stroke-width: 1.8;
+  transition: transform 180ms ease;
+}
+
+.site-card:hover .site-card__ext,
+.site-card:focus-visible .site-card__ext {
+  transform: translate(2px, -2px);
+}
+
+.site-card__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.6rem 1.25rem 1.35rem;
+  overflow: hidden;
+}
+
+.site-card__watermark {
+  position: absolute;
+  right: .75rem;
+  bottom: -.65rem;
+  color: transparent;
+  font-size: 4.5rem;
+  font-weight: 900;
+  letter-spacing: -.08em;
+  line-height: 1;
+  pointer-events: none;
+  -webkit-text-stroke: 1px rgb(108 92 231 / 18%);
+  transition: -webkit-text-stroke-color 180ms ease;
+}
+
+.site-card:hover .site-card__watermark,
+.site-card:focus-visible .site-card__watermark {
+  -webkit-text-stroke-color: rgb(108 92 231 / 36%);
+}
+
+.site-card__name {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(1.35rem, 1.8vw, 1.65rem);
+  font-weight: 850;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  transition: color 160ms ease;
+}
+
+.site-card:hover .site-card__name,
+.site-card:focus-visible .site-card__name {
+  color: var(--specimen-violet);
+}
+
+.site-card__host {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: .4rem;
+  margin-top: .7rem;
+  color: var(--specimen-muted);
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
+
+.site-card__host i {
+  color: var(--specimen-violet);
+  font-style: normal;
+  font-weight: 900;
+}
+
+.site-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .75rem 1.25rem;
+  border-top: 1px dashed var(--specimen-line);
+}
+
+.site-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--specimen-violet);
+  font-size: .7rem;
+  font-weight: 800;
+}
+
+.site-card__action svg {
+  width: 1.6rem;
+  height: .8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: square;
+  stroke-width: 1.7;
+  transition: transform 180ms ease;
+}
+
+.site-card:hover .site-card__action svg,
+.site-card:focus-visible .site-card__action svg {
+  transform: translateX(4px);
+}
+
+.sites-list-wrap {
+  --sites-columns: 5.5rem minmax(0, 1.1fr) minmax(0, 1.2fr) 7rem 2.5rem;
+  margin-top: 2rem;
+}
+
+.sites-list__columns {
+  display: grid;
+  grid-template-columns: var(--sites-columns);
+  gap: 1rem;
+  padding: .8rem 1rem;
+  border-top: 1.5px solid var(--specimen-ink);
+  border-bottom: 1px solid var(--specimen-ink);
+  color: var(--specimen-muted);
+  font-size: .69rem;
+  font-weight: 800;
+}
+
+.sites-list__columns span:nth-child(4),
+.sites-list__columns span:last-child {
+  text-align: right;
+}
+
+.sites-list {
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
-.directory__list li {
-  border-bottom: 1px solid var(--directory-line);
-}
-
-.directory__link {
+.sites-list__row {
   display: grid;
-  min-height: 3.75rem;
-  grid-template-columns: 2rem minmax(7rem, 1fr) minmax(0, 1.25fr) 2.75rem 1.25rem;
+  min-height: 5.5rem;
+  grid-template-columns: var(--sites-columns);
   align-items: center;
   gap: 1rem;
-  padding: .625rem .75rem;
+  padding: .9rem 1rem;
+  border-bottom: 1px solid var(--specimen-ink);
+  color: var(--specimen-ink);
   text-decoration: none;
-  transition: background-color 160ms ease-out, color 160ms ease-out;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
 }
 
-.directory__link:hover,
-.directory__link:focus-visible {
+.sites-list__row:hover,
+.sites-list__row:focus-visible {
   background: var(--specimen-white);
-  color: var(--directory-accent);
+  box-shadow: inset 6px 0 0 var(--specimen-violet);
 }
 
-.directory__name {
-  font-size: 1.125rem;
+.sites-list__number {
+  position: relative;
+  color: var(--specimen-ink);
+  font-size: clamp(1.75rem, 2.5vw, 2.45rem);
+  font-weight: 850;
+  letter-spacing: -.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sites-list__number::after {
+  position: absolute;
+  top: 50%;
+  right: .15rem;
+  width: 1.4rem;
+  height: 2px;
+  background: var(--specimen-pink);
+  content: '';
+  transform: translateY(-50%) rotate(-55deg);
+}
+
+.sites-list__name {
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  font-weight: 850;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+
+.sites-list__domain {
+  color: var(--specimen-muted);
+  font-size: .84rem;
   font-weight: 600;
   overflow-wrap: anywhere;
+  text-transform: none;
 }
 
-.directory__domain,
-.directory__number {
-  font-family: var(--specimen-mono);
-}
-
-.directory__domain {
-  overflow-wrap: anywhere;
-}
-
-.directory__category {
+.sites-list__category {
+  color: var(--specimen-violet);
+  font-size: .74rem;
+  font-weight: 800;
   text-align: right;
 }
 
-.directory__arrow {
+.sites-list__arrow {
   justify-self: end;
-  color: var(--directory-accent);
+  color: var(--specimen-violet);
+  transition: transform 180ms ease;
 }
 
-.directory__empty {
-  padding: 1.5rem .75rem;
-  border-bottom: 1px solid var(--directory-line);
+.sites-list__arrow svg {
+  width: 2rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: square;
+  stroke-width: 1.6;
+}
+
+.sites-list__row:hover .sites-list__arrow,
+.sites-list__row:focus-visible .sites-list__arrow {
+  transform: translateX(.3rem);
+}
+
+.sites-empty {
+  padding: clamp(2.5rem, 5vw, 4rem) 2rem;
+  border: 1.5px solid var(--specimen-ink);
+  margin-top: 2rem;
+  background: var(--specimen-white);
+  box-shadow: 6px 6px 0 var(--specimen-violet-soft);
+  text-align: center;
+}
+
+.sites-empty__code {
   margin: 0;
+  color: var(--specimen-violet);
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+.sites-empty__text {
+  margin: .9rem 0 1.6rem;
   color: var(--specimen-muted);
+  font-size: 1rem;
 }
 
-@media (max-width: 55rem) {
-  .directory {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
-    padding-top: 2.5rem;
+.sites-empty__reset {
+  min-height: 3rem;
+  padding: 0 1.75rem;
+  border: 2px solid var(--specimen-ink);
+  background: var(--specimen-violet);
+  box-shadow: 5px 5px 0 var(--specimen-ink);
+  color: #fff;
+  font-size: .92rem;
+  font-weight: 800;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.sites-empty__reset:hover {
+  box-shadow: 2px 2px 0 var(--specimen-ink);
+  transform: translate(3px, 3px);
+}
+
+.sites-page__end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding-top: 2.5rem;
+  color: var(--specimen-violet);
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+.sites-page__end i {
+  width: .9rem;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+
+@media (max-width: 63.99rem) {
+  .sites-page__header-inner {
+    grid-template-columns: minmax(11rem, .34fr) minmax(0, 1fr) 4.5rem;
   }
 
-  .directory__intro {
-    position: relative;
-    min-height: 7.5rem;
-    padding-right: clamp(0rem, calc(40vw - 8rem), 13rem);
+  .sites-page__copy {
+    padding: 3rem;
   }
 
-  .directory__intro h1 {
-    margin-block: .75rem;
+  .sites-page__copy h1 {
+    font-size: clamp(3.5rem, 8vw, 5.5rem);
   }
 
-  .directory__art {
-    position: absolute;
-    top: 50%;
-    right: 0;
-    width: clamp(0rem, calc(40vw - 9rem), 12rem);
-    margin: 0;
-    transform: translateY(-50%);
+  .sites-list-wrap {
+    --sites-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr) 2rem;
+  }
+
+  .sites-list__columns span:nth-child(4),
+  .sites-list__category {
+    display: none;
   }
 }
 
-@media (max-width: 38rem) {
-  .directory__intro {
-    min-height: auto;
-    padding-right: 6.75rem;
+@media (max-width: 47.99rem) {
+  .sites-page {
+    padding-top: 2rem;
   }
 
-  .directory__art {
-    width: 6.5rem;
+  .sites-page__header {
+    --header-cut: 1.2rem;
   }
 
-  .directory__link {
-    min-height: 4.25rem;
-    grid-template: "number name category arrow" auto "number domain category arrow" auto / 1.5rem minmax(0, 1fr) auto 1.125rem;
-    gap: .125rem .625rem;
+  .sites-page__header-inner {
+    min-height: 0;
+    grid-template-columns: 1fr;
   }
 
-  .directory__number { grid-area: number; }
-  .directory__name { grid-area: name; }
-  .directory__domain { grid-area: domain; }
-  .directory__category { grid-area: category; }
-  .directory__arrow { grid-area: arrow; }
+  .sites-page__copy {
+    grid-row: 1;
+    padding: 2.25rem 1.25rem 2rem;
+  }
+
+  .sites-page__copy h1 {
+    font-size: clamp(3.6rem, 17vw, 5.2rem);
+    line-height: 1.02;
+  }
+
+  .sites-page__copy h1 span {
+    display: block;
+  }
+
+  .sites-page__copy h1 span + span {
+    margin-left: 0;
+  }
+
+  .sites-page__lede {
+    margin-top: 1.15rem;
+    font-size: .92rem;
+  }
+
+  .sites-page__topics {
+    margin-top: 1.25rem;
+    font-size: .68rem;
+  }
+
+  .sites-page__number {
+    min-height: 8rem;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 1.35rem;
+    padding: 1.15rem 1.5rem 1.15rem 1.25rem;
+    border-top: 1px solid var(--specimen-line);
+    border-right: 0;
+  }
+
+  .sites-page__number strong {
+    font-size: clamp(5.2rem, 26vw, 7rem);
+  }
+
+  .sites-page__number span {
+    margin-top: 0;
+  }
+
+  .sites-page__number::after {
+    margin: 0 0 0 auto;
+    font-size: 1.2rem;
+  }
+
+  .sites-page__rail {
+    display: none;
+  }
+
+  .sites-page__registry-heading {
+    display: block;
+    margin-bottom: 1.25rem;
+  }
+
+  .sites-page__registry-heading p {
+    margin-top: .85rem;
+    font-size: .64rem;
+  }
+
+  .sites-page__deck {
+    grid-template-columns: 1fr;
+  }
+
+  .sites-search__kbd {
+    display: none;
+  }
+
+  .sites-view-toggle {
+    width: 100%;
+  }
+
+  .sites-view-toggle button {
+    flex: 1;
+  }
+
+  .sites-list__columns {
+    display: none;
+  }
+
+  .sites-list__row {
+    min-height: 4.5rem;
+    grid-template:
+      "number name arrow" auto
+      "number domain arrow" auto / 3rem minmax(0, 1fr) 2rem;
+    gap: .2rem .75rem;
+    padding: 1rem .25rem;
+  }
+
+  .sites-list__row:hover,
+  .sites-list__row:focus-visible {
+    box-shadow: inset 4px 0 0 var(--specimen-violet);
+  }
+
+  .sites-list__number {
+    grid-area: number;
+    font-size: 1.35rem;
+  }
+
+  .sites-list__number::after {
+    display: none;
+  }
+
+  .sites-list__name {
+    grid-area: name;
+    font-size: 1.12rem;
+  }
+
+  .sites-list__domain {
+    grid-area: domain;
+    font-size: .78rem;
+  }
+
+  .sites-list__arrow {
+    grid-area: arrow;
+  }
+
+  .sites-page__end {
+    justify-content: flex-start;
+    gap: .75rem;
+    font-size: .58rem;
+  }
+
+  .sites-page__end span:last-child {
+    display: none;
+  }
 }
 
-@media (max-width: 22.5rem) {
-  .directory__intro {
-    padding-right: 0;
+@media (max-width: 22rem) {
+  .sites-page__number {
+    gap: .75rem;
+    padding-inline: 1rem;
   }
 
-  .directory__art {
+  .sites-page__number strong {
+    font-size: 4.5rem;
+  }
+
+  .sites-page__number::after {
     display: none;
   }
 }
