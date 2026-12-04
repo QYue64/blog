@@ -16,7 +16,6 @@ const searchInput = ref<HTMLInputElement | null>(null)
 const sites = computed(() => filterDirectory(query.value, activeCategory.value))
 const totalCount = directorySites.length
 const totalBadge = String(totalCount).padStart(2, '0')
-const categoriesOnly = computed(() => directoryCategories.filter(cat => cat !== allCategoryLabel))
 
 const hasActiveFilter = computed(() => {
   return Boolean(query.value.trim()) || activeCategory.value !== allCategoryLabel
@@ -85,58 +84,14 @@ onKeyStroke('Escape', (event) => {
     class="sites-page"
     aria-labelledby="directory-title"
   >
-    <header class="sites-page__header">
-      <div class="sites-page__header-inner">
-        <div
-          class="sites-page__number specimen-mono"
-          aria-hidden="true"
-        >
-          <strong>{{ totalBadge }}</strong>
-          <span>NODES</span>
-        </div>
-
-        <div class="sites-page__copy">
-          <p class="sites-page__eyebrow specimen-mono">
-            QYUE // TOOLBOX &amp; SYSTEMS
-          </p>
-          <h1 id="directory-title">
-            <span>站点</span><span>导航。</span>
-          </h1>
-          <p class="sites-page__lede">
-            雀雀的自托管服务与常用工具入口。按名称、域名或分类快速定位，直达可用节点。
-          </p>
-          <div
-            class="sites-page__topics specimen-mono"
-            aria-label="站点分类"
-          >
-            <template
-              v-for="(cat, idx) in categoriesOnly"
-              :key="cat"
-            >
-              <i
-                v-if="idx > 0"
-                aria-hidden="true"
-              >/</i>
-              <span>{{ cat }}</span>
-            </template>
-          </div>
-        </div>
-
-        <div
-          class="sites-page__rail specimen-mono"
-          aria-hidden="true"
-        >
-          <i />
-          <span>QYUE://SITES</span>
-        </div>
-      </div>
-    </header>
-
     <div class="sites-page__registry">
       <div class="sites-page__registry-heading">
-        <h2 class="anime-section-title">
-          系统与工具
-        </h2>
+        <h1
+          id="directory-title"
+          class="anime-section-title"
+        >
+          站点导航
+        </h1>
         <p
           class="specimen-mono"
           role="status"
@@ -374,178 +329,7 @@ onKeyStroke('Escape', (event) => {
 
 <style scoped>
 .sites-page {
-  padding: clamp(2.25rem, 4vw, 4rem) 0 clamp(1.5rem, 3vw, 3rem);
-}
-
-.sites-page__header {
-  --header-cut: 2rem;
-
-  padding: 1.5px;
-  background: var(--specimen-ink);
-  clip-path: polygon(
-    var(--header-cut) 0,
-    100% 0,
-    100% calc(100% - var(--header-cut)),
-    calc(100% - var(--header-cut)) 100%,
-    0 100%,
-    0 var(--header-cut)
-  );
-}
-
-.sites-page__header-inner {
-  position: relative;
-  display: grid;
-  min-height: clamp(21rem, 26vw, 24rem);
-  grid-template-columns: minmax(13rem, .42fr) minmax(0, 1fr) 5.25rem;
-  overflow: hidden;
-  background: var(--specimen-white);
-  clip-path: inherit;
-}
-
-.sites-page__header-inner::before {
-  position: absolute;
-  z-index: 0;
-  right: -2rem;
-  bottom: -2rem;
-  width: 23rem;
-  height: 19rem;
-  background-image: radial-gradient(circle, rgb(108 92 231 / 34%) 1.2px, transparent 1.4px);
-  background-size: 7px 7px;
-  content: '';
-  mask-image: linear-gradient(135deg, transparent 20%, #000 100%);
-}
-
-.sites-page__header-inner::after {
-  position: absolute;
-  z-index: 0;
-  top: -2rem;
-  right: 18%;
-  width: 14rem;
-  height: 10rem;
-  background: repeating-linear-gradient(25deg, transparent 0 13px, rgb(108 92 231 / 31%) 14px 15px, transparent 16px 25px);
-  clip-path: polygon(0 0, 100% 0, 100% 15%, 0 100%);
-  content: '';
-}
-
-.sites-page__number,
-.sites-page__copy,
-.sites-page__rail {
-  position: relative;
-  z-index: 1;
-}
-
-.sites-page__number {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-right: 1px solid var(--specimen-line);
-}
-
-.sites-page__number strong {
-  color: transparent;
-  font-size: clamp(6.4rem, 12vw, 11.5rem);
-  font-weight: 850;
-  letter-spacing: -.1em;
-  line-height: .82;
-  -webkit-text-stroke: 1.5px rgb(108 92 231 / 68%);
-}
-
-.sites-page__number span {
-  margin-top: 1.75rem;
-  color: var(--specimen-violet);
-  font-size: .72rem;
-  font-weight: 800;
-}
-
-.sites-page__number::after {
-  margin-top: 2rem;
-  color: var(--specimen-pink);
-  content: '///';
-  font-family: var(--specimen-mono);
-  font-size: 1.6rem;
-  font-weight: 900;
-  letter-spacing: .06em;
-  transform: skewX(-12deg);
-}
-
-.sites-page__copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(2.5rem, 5vw, 5rem);
-}
-
-.sites-page__eyebrow {
-  margin: 0 0 1rem;
-  color: var(--specimen-violet);
-  font-size: .74rem;
-  font-weight: 800;
-}
-
-.sites-page__copy h1 {
-  margin: 0;
-  font-size: clamp(3.9rem, 7vw, 7.2rem);
-  font-weight: 900;
-  letter-spacing: -.085em;
-  line-height: .88;
-}
-
-.sites-page__copy h1 span + span {
-  margin-left: .12em;
-}
-
-.sites-page__lede {
-  max-width: 42rem;
-  margin: 1.75rem 0 0;
-  color: var(--specimen-muted);
-  font-size: clamp(.98rem, 1.25vw, 1.12rem);
-  line-height: 1.8;
-}
-
-.sites-page__topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem .9rem;
-  align-items: center;
-  margin-top: 1.75rem;
-  color: var(--specimen-violet);
-  font-size: .76rem;
-  font-weight: 800;
-}
-
-.sites-page__topics i {
-  color: var(--specimen-pink);
-  font-style: normal;
-}
-
-.sites-page__rail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  border-left: 1px solid var(--specimen-line);
-  color: var(--specimen-violet);
-}
-
-.sites-page__rail i {
-  width: 1.65rem;
-  aspect-ratio: 1;
-  background: currentColor;
-  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
-}
-
-.sites-page__rail span {
-  font-size: .7rem;
-  font-weight: 800;
-  writing-mode: vertical-rl;
-}
-
-.sites-page__registry {
-  margin-top: clamp(3.25rem, 5vw, 4.5rem);
+  padding: clamp(2rem, 3.5vw, 3rem) 0 clamp(1.5rem, 3vw, 3rem);
 }
 
 .sites-page__registry-heading {
@@ -1115,18 +899,6 @@ onKeyStroke('Escape', (event) => {
 }
 
 @media (max-width: 63.99rem) {
-  .sites-page__header-inner {
-    grid-template-columns: minmax(11rem, .34fr) minmax(0, 1fr) 4.5rem;
-  }
-
-  .sites-page__copy {
-    padding: 3rem;
-  }
-
-  .sites-page__copy h1 {
-    font-size: clamp(3.5rem, 8vw, 5.5rem);
-  }
-
   .sites-list-wrap {
     --sites-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr) 2rem;
   }
@@ -1139,71 +911,7 @@ onKeyStroke('Escape', (event) => {
 
 @media (max-width: 47.99rem) {
   .sites-page {
-    padding-top: 2rem;
-  }
-
-  .sites-page__header {
-    --header-cut: 1.2rem;
-  }
-
-  .sites-page__header-inner {
-    min-height: 0;
-    grid-template-columns: 1fr;
-  }
-
-  .sites-page__copy {
-    grid-row: 1;
-    padding: 2.25rem 1.25rem 2rem;
-  }
-
-  .sites-page__copy h1 {
-    font-size: clamp(3.6rem, 17vw, 5.2rem);
-    line-height: 1.02;
-  }
-
-  .sites-page__copy h1 span {
-    display: block;
-  }
-
-  .sites-page__copy h1 span + span {
-    margin-left: 0;
-  }
-
-  .sites-page__lede {
-    margin-top: 1.15rem;
-    font-size: .92rem;
-  }
-
-  .sites-page__topics {
-    margin-top: 1.25rem;
-    font-size: .68rem;
-  }
-
-  .sites-page__number {
-    min-height: 8rem;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 1.35rem;
-    padding: 1.15rem 1.5rem 1.15rem 1.25rem;
-    border-top: 1px solid var(--specimen-line);
-    border-right: 0;
-  }
-
-  .sites-page__number strong {
-    font-size: clamp(5.2rem, 26vw, 7rem);
-  }
-
-  .sites-page__number span {
-    margin-top: 0;
-  }
-
-  .sites-page__number::after {
-    margin: 0 0 0 auto;
-    font-size: 1.2rem;
-  }
-
-  .sites-page__rail {
-    display: none;
+    padding-top: 1.75rem;
   }
 
   .sites-page__registry-heading {
@@ -1280,21 +988,6 @@ onKeyStroke('Escape', (event) => {
   }
 
   .sites-page__end span:last-child {
-    display: none;
-  }
-}
-
-@media (max-width: 22rem) {
-  .sites-page__number {
-    gap: .75rem;
-    padding-inline: 1rem;
-  }
-
-  .sites-page__number strong {
-    font-size: 4.5rem;
-  }
-
-  .sites-page__number::after {
     display: none;
   }
 }
