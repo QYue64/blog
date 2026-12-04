@@ -1,3 +1,5 @@
+import { directoryPath } from '../utils/site-directory'
+
 export const siteNavigation = [
   { label: '文章', to: '/articles' },
   { label: '关于', to: '/#about' },
@@ -14,6 +16,10 @@ export const externalLinks = [
 export const keywords = ['AI', 'HOMELAB', 'DOCKER', 'OPENCLAW', 'CLOUDFLARE', 'NOTES']
 
 export const getSiteBrand = (path: string) => {
+  if (path === directoryPath || path === directoryPath + '/') {
+    return 'QYUE://SITES'
+  }
+
   if (path === '/articles' || path === '/articles/') {
     return 'QYUE://LOGS'
   }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { getSiteBrand } from '../composables/site'
+import { directoryPath } from '../utils/site-directory'
 
 const route = useRoute()
 const menuOpen = ref(false)
@@ -47,6 +48,23 @@ onBeforeUnmount(() => {
       <div class="app-header__desktop-nav">
         <MainNav />
       </div>
+
+      <NuxtLink
+        :to="directoryPath"
+        class="app-header__directory"
+        title="站点导航"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+        >
+          <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+        </svg>
+        <span>站点导航</span>
+      </NuxtLink>
 
       <button
         ref="menuButton"
@@ -115,6 +133,33 @@ onBeforeUnmount(() => {
   gap: clamp(1rem, 2.4vw, 2.35rem);
 }
 
+.app-header__directory {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding-inline: .68rem;
+  border: 1px solid var(--specimen-ink);
+  background: var(--specimen-violet-soft);
+  font-size: .85rem;
+  font-weight: 760;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-header__directory svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.app-header__directory:hover,
+.app-header__directory.router-link-exact-active {
+  background: var(--specimen-ink);
+  color: var(--specimen-white);
+}
+
 .app-header__menu-button {
   display: none;
   min-width: 44px;
@@ -151,5 +196,30 @@ onBeforeUnmount(() => {
     display: inline-flex;
   }
 
+  .app-header__actions {
+    gap: .45rem;
+  }
+}
+
+@media (max-width: 28rem) {
+  .app-header__brand {
+    gap: .35rem;
+    font-size: .8rem;
+  }
+
+  .app-header__menu-button span {
+    display: none;
+  }
+}
+
+@media (max-width: 22rem) {
+  .app-header__directory span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 </style>
