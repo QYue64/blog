@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title">
+  <title id="title">与 AI Agent 一起做事：雀雀博客第 017 篇</title>
+  <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.5" fill="#6c5ce7" opacity=".3"/></pattern></defs>
+  <rect width="1600" height="900" fill="#f4f0ff"/>
+  <path d="M0 0h444L209 900H0Z" fill="#6c5ce7"/>
+  <path d="m1345 0 255 0v900h-477Z" fill="#ff6b81"/>
+  <path d="M0 736 1050 0h136L123 900H0Z" fill="#ffb9c5"/>
+  <rect x="54" y="72" width="288" height="212" fill="url(#dots)"/>
+  <rect x="1235" y="605" width="315" height="228" fill="url(#dots)"/>
+  <path d="M356 115h851l74 74v526l-74 74H356l-74-74V189Z" fill="#fff" stroke="#312a60" stroke-width="9"/>
+  <g fill="#312a60" font-family="Arial, Helvetica, sans-serif">
+    <text x="360" y="212" font-size="29" font-weight="800" letter-spacing="5">QYUE // PERSONAL NOTES</text>
+    <text x="360" y="338" font-size="95" font-weight="900" letter-spacing="-4">WORKING WITH</text>
+    <text x="360" y="445" font-size="116" font-weight="900" letter-spacing="-4">AI AGENTS</text>
+    <text x="363" y="714" font-size="29" font-weight="700" letter-spacing="4">DEC 05 / 2026</text>
+  </g>
+  <g stroke="#312a60" stroke-width="5">
+    <rect x="365" y="519" width="227" height="89" rx="9" fill="#efebff"/>
+    <rect x="667" y="519" width="227" height="89" rx="9" fill="#fff0f3"/>
+    <rect x="969" y="519" width="227" height="89" rx="9" fill="#ddd5ff"/>
+    <path d="M608 563h44m-14-12 14 12-14 12m272-12h44m-14-12 14 12-14 12" fill="none"/>
+  </g>
+  <g fill="#312a60" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="900" text-anchor="middle" letter-spacing="2">
+    <text x="478" y="573">BRIEF</text><text x="780" y="573">BUILD</text><text x="1082" y="573">VERIFY</text>
+  </g>
+  <text x="47" y="823" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="124" font-weight="900">017</text>
+  <path d="m1237 99 15 40 42 15-42 15-15 40-15-40-42-15 42-15Z" fill="#312a60"/>
+</svg>

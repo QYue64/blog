@@ -1,1 +1,0 @@
-import o from"./ProseP.3A3xymRf.js";import{h as r,o as t,D as n}from"./entry.uh795iT4.js";const m=r({__name:"SourceLink",props:{source:{type:String,required:!0}},setup(_){return(c,p)=>{const e=o;return t(),n(e)}}});export{m as default};
