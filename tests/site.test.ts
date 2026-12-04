@@ -7,7 +7,8 @@ describe('站点导航', () => {
     expect(siteNavigation).toEqual([
       { label: '文章', to: '/articles' },
       { label: '关于', to: '/#about' },
-      { label: '链接', to: '/#links' }
+      { label: '链接', to: '/#links' },
+      { label: '站点导航', to: directoryPath }
     ])
   })
 

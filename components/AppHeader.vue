@@ -52,18 +52,8 @@ onBeforeUnmount(() => {
       <NuxtLink
         :to="directoryPath"
         class="app-header__directory"
-        title="站点导航"
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-        >
-          <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
-        </svg>
-        <span>站点导航</span>
+        站点导航
       </NuxtLink>
 
       <button
@@ -134,30 +124,22 @@ onBeforeUnmount(() => {
 }
 
 .app-header__directory {
-  display: inline-flex;
+  display: none;
   min-width: 44px;
   min-height: 44px;
   align-items: center;
-  justify-content: center;
-  gap: .4rem;
-  padding-inline: .68rem;
-  border: 1px solid var(--specimen-ink);
-  background: var(--specimen-violet-soft);
-  font-size: .85rem;
-  font-weight: 760;
+  font-size: .875rem;
+  font-weight: 700;
   text-decoration: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .4em;
   white-space: nowrap;
-}
-
-.app-header__directory svg {
-  width: 1.1rem;
-  height: 1.1rem;
 }
 
 .app-header__directory:hover,
 .app-header__directory.router-link-exact-active {
-  background: var(--specimen-ink);
-  color: var(--specimen-white);
+  text-decoration-line: underline;
+  text-decoration-color: var(--specimen-violet);
 }
 
 .app-header__menu-button {
@@ -192,7 +174,8 @@ onBeforeUnmount(() => {
     display: none;
   }
 
-  .app-header__menu-button {
+  .app-header__menu-button,
+  .app-header__directory {
     display: inline-flex;
   }
 
@@ -209,17 +192,6 @@ onBeforeUnmount(() => {
 
   .app-header__menu-button span {
     display: none;
-  }
-}
-
-@media (max-width: 22rem) {
-  .app-header__directory span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 </style>
